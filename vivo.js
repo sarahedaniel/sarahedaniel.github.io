@@ -45,7 +45,7 @@ window.Vivo = (() => {
         const a = le("itens"), v = le("avisos"), k = Date.now() + String(Math.random()).slice(2, 6); partes.forEach(n => { (a[id] = a[id] || {})[n] = { e: marca, u: meu, t: Date.now(), a: k }; });
         v[k] = { ...dados, item: id, partes: partes.join(","), u: meu, t: Date.now() }; poe("avisos", v); grava(a);
       },
-      noivos: { entrar: async () => "prévia", sair: async () => {}, avisos: async () => le("avisos"),
+      noivos: { prepara: async () => {}, entrar: async () => "prévia", sair: async () => {}, avisos: async () => le("avisos"),
         async marcar(id, partes, marca, aviso) { const a = le("itens"); a[id] = a[id] || {}; partes.forEach(n => { marca ? a[id][n] = { e: marca, u: "noivos", t: Date.now(), ...(aviso ? { a: aviso } : {}) } : delete a[id][n]; }); grava(a); },
         async apagarAviso(k) { const v = le("avisos"); delete v[k]; poe("avisos", v); } }
     };
@@ -53,7 +53,7 @@ window.Vivo = (() => {
 
   // ---------- no ar: Firebase Realtime Database
   function Firebase() {
-    let ficha = null, uid = null, vence = 0, admin = null, fonte = null;
+    let ficha = null, uid = null, vence = 0, admin = null, login = null, pronto = null, fonte = null;
     const url = (c, f) => `${B.url.replace(/\/$/, "")}/${c}.json${f ? "?auth=" + f : ""}`;
     async function entrarAnonimo() {
       if (ficha && Date.now() < vence) return ficha;
@@ -100,18 +100,24 @@ window.Vivo = (() => {
         await manda("", c, f);
       },
       noivos: {
-        async entrar() {
-          const v = "https://www.gstatic.com/firebasejs/10.12.2/";
-          const [{ initializeApp }, A] = await Promise.all([import(v + "firebase-app.js"), import(v + "firebase-auth.js")]);
+        // carrega o login antes do toque: o iPhone só abre a janela do Google se ela vier direto do toque
+        prepara: () => pronto = pronto || (async () => {
+          const o = "https://www.gstatic.com/firebasejs/10.12.2/";
+          const [{ initializeApp }, A] = await Promise.all([import(o + "firebase-app.js"), import(o + "firebase-auth.js")]);
           admin = A.getAuth(initializeApp({ apiKey: B.apiKey, authDomain: B.authDomain }));
           await A.setPersistence(admin, A.browserSessionPersistence); // fechou a aba, saiu da conta
-          await A.signInWithPopup(admin, new A.GoogleAuthProvider());
+          login = A;
+        })().catch(e => { pronto = null; throw e; }),
+        async entrar() {
+          if (!login) await this.prepara();
+          const g = new login.GoogleAuthProvider(); g.setCustomParameters({ prompt: "select_account" });
+          await login.signInWithPopup(admin, g);
           const cat = {}; window.PRESENTES.forEach(p => { cat[p.id] = {}; if (p.livre) cat[p.id].livre = true; else { for (let n = 1; n <= (p.partes || 1); n++) cat[p.id]["p" + n] = true; } });
           const r = await fetch(url("catalogo", await ficha2()), { method: "PUT", body: JSON.stringify(cat) });
-          if (!r.ok) throw new Error("sem acesso");
+          if (!r.ok) { await login.signOut(admin); throw new Error("sem acesso"); } // conta de fora: sai na hora
           return admin.currentUser.email;
         },
-        async sair() { const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"); await A.signOut(admin); },
+        async sair() { if (login) await login.signOut(admin); },
         async avisos() { const r = await fetch(url("avisos", await ficha2())); if (!r.ok) throw new Error("sem acesso"); return (await r.json()) || {}; },
         async marcar(id, partes, marca, aviso) { await manda("itens/" + encodeURIComponent(id), Object.fromEntries(partes.map(n => [n, marca ? { e: marca, u: "noivos", t: AGORA, ...(aviso ? { a: aviso } : {}) } : null])), await ficha2()); },
         async apagarAviso(k) { await manda("avisos", { [k]: null }, await ficha2()); }

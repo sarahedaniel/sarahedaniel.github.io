@@ -47,11 +47,12 @@ N.addEventListener("click", async e => {
 });
 
 document.body.style.overflow = "hidden";
-N.innerHTML = '<div class="cima"><h2>Área dos noivos</h2><button type="button" class="pq" id="n-sai">Sair</button></div><div class="painel" id="n-corpo"></div>';
+N.innerHTML = '<div class="cima"><h2>Área dos noivos</h2><button type="button" class="pq" id="n-sai">Voltar ao site</button></div><div class="painel" id="n-corpo"></div>';
 $("#n-sai").onclick = async () => { try { if (quem) await Vivo.noivos.sair(); } catch {} location.href = "./#presentes"; };
 if (Vivo.real) {
   $("#n-corpo").innerHTML = '<p>Só vocês dois entram aqui, com a conta Google de vocês.</p><p class="erro" role="alert"></p><p><button type="button" class="botao" id="n-entra">Entrar com o Google</button></p>';
-  $("#n-entra").onclick = async () => { try { quem = await Vivo.noivos.entrar(); pinta(); } catch { N.querySelector(".erro").textContent = "Esta conta não tem acesso, ou a janela do Google foi fechada."; } };
+  Vivo.noivos.prepara().catch(() => {});
+  $("#n-entra").onclick = async () => { try { quem = await Vivo.noivos.entrar(); $("#n-sai").textContent = "Sair"; pinta(); } catch { N.querySelector(".erro").textContent = "Esta conta não tem acesso, ou a janela do Google foi fechada."; } };
 } else { quem = "prévia"; pinta(); }
 Vivo.ouvir(() => { if (quem && !N.querySelector("[data-certeza]")) pinta(); });
 setInterval(() => { if (!N.querySelector("[data-certeza]")) pinta(); }, 20000);
