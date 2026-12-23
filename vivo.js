@@ -4,7 +4,7 @@
 // l = vai comprar e levar, c = conferido pelos noivos.
 window.Vivo = (() => {
   const B = window.CONFIG.banco, ESPERA = window.CONFIG.reservaMinutos * 60000;
-  const ouvintes = [], AGORA = { ".sv": "timestamp" };
+  const ouvintes = [], AGORA = { ".sv": "timestamp" }, MAIS1 = { ".sv": { increment: 1 } };
   let itens = {}, ligado = false;
   const avisa = mudou => ouvintes.forEach(f => f(itens, mudou, ligado));
   const vale = c => c && (c.e !== "r" || Date.now() - c.t < ESPERA);
@@ -13,7 +13,7 @@ window.Vivo = (() => {
       const ids = new Set(Object.entries(dado || {}).map(([k, v]) => aplica(caminho + "/" + k, v)));
       return ids.size === 1 ? [...ids][0] : null;
     }
-    const p = caminho.split("/").filter(Boolean);
+    const p = caminho.split("/").filter(Boolean); if (p.includes("__proto__")) return undefined;
     if (!p.length) { itens = dado || {}; return null; }
     let o = itens;
     p.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; });
@@ -42,11 +42,11 @@ window.Vivo = (() => {
       },
       async desistir(id, partes) { const a = le("itens"); partes.forEach(n => { if (a[id]) delete a[id][n]; }); grava(a); },
       async avisar(id, partes, marca, dados) {
-        const a = le("itens"), v = le("avisos"); partes.forEach(n => { (a[id] = a[id] || {})[n] = { e: marca, u: meu, t: Date.now() }; });
-        v[Date.now() + String(Math.random()).slice(2, 6)] = { ...dados, item: id, partes: partes.join(","), u: meu, t: Date.now() }; poe("avisos", v); grava(a);
+        const a = le("itens"), v = le("avisos"), k = Date.now() + String(Math.random()).slice(2, 6); partes.forEach(n => { (a[id] = a[id] || {})[n] = { e: marca, u: meu, t: Date.now(), a: k }; });
+        v[k] = { ...dados, item: id, partes: partes.join(","), u: meu, t: Date.now() }; poe("avisos", v); grava(a);
       },
-      noivos: { entrar: async () => "prévia", avisos: async () => le("avisos"),
-        async marcar(id, partes, marca) { const a = le("itens"); a[id] = a[id] || {}; partes.forEach(n => { marca ? a[id][n] = { e: marca, u: "noivos", t: Date.now() } : delete a[id][n]; }); grava(a); },
+      noivos: { entrar: async () => "prévia", sair: async () => {}, avisos: async () => le("avisos"),
+        async marcar(id, partes, marca, aviso) { const a = le("itens"); a[id] = a[id] || {}; partes.forEach(n => { marca ? a[id][n] = { e: marca, u: "noivos", t: Date.now(), ...(aviso ? { a: aviso } : {}) } : delete a[id][n]; }); grava(a); },
         async apagarAviso(k) { const v = le("avisos"); delete v[k]; poe("avisos", v); } }
     };
   }
@@ -90,11 +90,12 @@ window.Vivo = (() => {
         });
       },
       eu: async () => { await entrarAnonimo(); return uid; },
-      async reservar(id, partes) { const f = await entrarAnonimo(); await manda("itens/" + id, Object.fromEntries(partes.map(n => [n, { e: "r", u: uid, t: AGORA }])), f); },
-      async desistir(id, partes) { const f = await entrarAnonimo(); await manda("itens/" + id, Object.fromEntries(partes.map(n => [n, null])), f); },
+      // toda gravação de convidado soma 1 em uso/<ele>; as regras exigem isso e param em 40
+      async reservar(id, partes) { const f = await entrarAnonimo(); await manda("", { ...Object.fromEntries(partes.map(n => [`itens/${id}/${n}`, { e: "r", u: uid, t: AGORA }])), ["uso/" + uid]: MAIS1 }, f); },
+      async desistir(id, partes) { const f = await entrarAnonimo(); await manda("", { ...Object.fromEntries(partes.map(n => [`itens/${id}/${n}`, null])), ["uso/" + uid]: MAIS1 }, f); },
       async avisar(id, partes, marca, dados) {
         const f = await entrarAnonimo(), k = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), c = {};
-        partes.forEach(n => { c[`itens/${id}/${n}`] = { e: marca, u: uid, t: AGORA }; });
+        partes.forEach(n => { c[`itens/${id}/${n}`] = { e: marca, u: uid, t: AGORA, a: k }; }); c["uso/" + uid] = MAIS1;
         c["avisos/" + k] = { ...dados, item: id, partes: partes.join(","), u: uid, t: AGORA };
         await manda("", c, f);
       },
@@ -103,14 +104,16 @@ window.Vivo = (() => {
           const v = "https://www.gstatic.com/firebasejs/10.12.2/";
           const [{ initializeApp }, A] = await Promise.all([import(v + "firebase-app.js"), import(v + "firebase-auth.js")]);
           admin = A.getAuth(initializeApp({ apiKey: B.apiKey, authDomain: B.authDomain }));
+          await A.setPersistence(admin, A.browserSessionPersistence); // fechou a aba, saiu da conta
           await A.signInWithPopup(admin, new A.GoogleAuthProvider());
-          const cat = {}; window.PRESENTES.forEach(p => { if (!p.livre) { cat[p.id] = {}; for (let n = 1; n <= (p.partes || 1); n++) cat[p.id]["p" + n] = true; } });
+          const cat = {}; window.PRESENTES.forEach(p => { cat[p.id] = {}; if (p.livre) cat[p.id].livre = true; else { for (let n = 1; n <= (p.partes || 1); n++) cat[p.id]["p" + n] = true; } });
           const r = await fetch(url("catalogo", await ficha2()), { method: "PUT", body: JSON.stringify(cat) });
           if (!r.ok) throw new Error("sem acesso");
           return admin.currentUser.email;
         },
+        async sair() { const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"); await A.signOut(admin); },
         async avisos() { const r = await fetch(url("avisos", await ficha2())); if (!r.ok) throw new Error("sem acesso"); return (await r.json()) || {}; },
-        async marcar(id, partes, marca) { await manda("itens/" + id, Object.fromEntries(partes.map(n => [n, marca ? { e: marca, u: "noivos", t: AGORA } : null])), await ficha2()); },
+        async marcar(id, partes, marca, aviso) { await manda("itens/" + encodeURIComponent(id), Object.fromEntries(partes.map(n => [n, marca ? { e: marca, u: "noivos", t: AGORA, ...(aviso ? { a: aviso } : {}) } : null])), await ficha2()); },
         async apagarAviso(k) { await manda("avisos", { [k]: null }, await ficha2()); }
       }
     };

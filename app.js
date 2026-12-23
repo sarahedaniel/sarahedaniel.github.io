@@ -1,4 +1,6 @@
 {
+if (location.hash === "#noivos") location.replace("noivos.html"); // endereço antigo do painel
+if (self !== top && location.hostname.endsWith(".github.io")) { document.body.textContent = "Abra o site direto em sarahedaniel.github.io"; throw new Error("moldura"); } // não abre dentro de outro site
 const C = window.CONFIG, L = window.PRESENTES, $ = s => document.querySelector(s);
 const porId = Object.fromEntries(L.map(p => [p.id, p]));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -110,7 +112,6 @@ Vivo.ouvir((_, id, ligado) => {
   v.hidden = fechada; v.className = "vivo" + (ligado ? "" : " off");
   v.textContent = !ligado ? "Reconectando a lista…" : `${dados === 1 ? "1 presente já foi dado. " : dados ? dados + " presentes já foram dados. " : ""}${Vivo.real ? "A lista muda na hora, para todo mundo." : "Prévia: por enquanto a lista só muda neste navegador."}`;
   if (id === null) desenha(); else if (id) troca(id);
-  if (!$("#noivos").hidden) pintaPainel();
 });
 setInterval(() => document.querySelectorAll('#grade [data-s="reservado"]').forEach(b => troca(b.dataset.id)), 20000); // reservas que venceram voltam
 
@@ -169,7 +170,7 @@ function pagar() {
   mostra(`<div class="j pagar"><div class="vitrine">${figura(p)}</div><div class="corpo">
     <h2 id="j-nome">${p.livre ? esc(p.nome) : "É seu! Agora, o Pix"}</h2>
     <p>${p.livre ? "" : `Guardamos <b>${esc(p.nome)}</b>${p.partes > 1 ? ` (${r.partes.length} de ${p.partes} partes)` : ""} para você por ${C.reservaMinutos} minutos. `}Pague pelo app do seu banco e volte aqui para avisar.</p>
-    <div class="qr">${Pix.qr(codigo)}<div class="copia"><p class="valor">${reais(r.valor)}</p><button type="button" class="botao" id="j-copia">Copiar código Pix</button><p class="dados">Quem recebe: <b>${esc(C.pix.titular)}</b>. Confira o nome no app antes de pagar.</p></div></div>
+    <div class="qr">${Pix.qr(codigo)}<div class="copia"><p class="valor">${reais(r.valor)}</p><button type="button" class="botao" id="j-copia">Copiar código Pix</button><p class="dados">No app do banco tem que aparecer <b>${esc(C.pix.titular)}</b>. <b>Se aparecer outro nome, não pague</b> e fale com a gente.</p></div></div>
     <code class="so-leitor">${esc(codigo)}</code>
     ${C.previa ? '<p class="aviso-previa">Prévia: este código é de verdade e cai na conta do Daniel.</p>' : ""}
     <p class="erro" role="alert" hidden></p>
@@ -203,43 +204,5 @@ $("#pendente").onclick = () => { pagar(); pende(); };
 J.addEventListener("close", pende);
 atual = lePar(ATUAL); if (atual && !porId[atual.id]) atual = null;
 
-// ---------- área dos noivos
-const N = $("#noivos"); let quem = null, avisos = {};
-async function pintaPainel() {
-  if (!quem) return; try { avisos = await Vivo.noivos.avisos(); } catch { return; }
-  const v = Object.entries(avisos).sort((a, b) => b[1].t - a[1].t), marca = a => { const x = Vivo.partesDe(a.item)[String(a.partes || "").split(",")[0]]; return porId[a.item]?.livre ? (a.jeito === "pix" ? "livre" : "") : x ? x.e : ""; };
-  const fora = L.filter(p => situacao(p).s === "dado").length, pix = v.filter(([, a]) => a.jeito === "pix");
-  $("#n-corpo").innerHTML = `<div class="somas"><div><b>${v.length}</b>${v.length === 1 ? "aviso" : "avisos"} de presente</div><div><b>${reais(pix.reduce((s, [, a]) => s + (+a.valor || 0), 0))}</b>avisados por Pix</div><div><b>${fora}</b>${fora === 1 ? "presente" : "presentes"} fora da lista</div></div>
-  <p class="aviso-previa">O site não enxerga a conta do banco. Quando o Pix aparecer no extrato, toque em “Pix caiu”. Se não cair, devolva o presente para a lista.</p>
-  <div>${v.length ? v.map(([k, a]) => { const p = porId[a.item] || { nome: a.item, img: "coracao" }, m = marca(a); return `<div class="recebido">${figura(p)}<div><p class="quem">${esc(a.nome)}</p><p>${esc(p.nome)}, ${reais(+a.valor || 0)} ${a.jeito === "loja" ? "(vai comprar e levar)" : `por Pix, código <b>${esc(a.txid)}</b>`} em ${new Date(a.t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</p>${a.recado ? `<p><q>${esc(a.recado)}</q></p>` : ""}</div>
-    <div class="bts">${m === "c" ? '<span class="pq ok" style="display:inline-grid;place-items:center">Conferido</span>' : m === "livre" ? "" : `<button type="button" class="pq ok" data-ok="${esc(k)}">${a.jeito === "loja" ? "Já recebemos" : "Pix caiu"}</button>`}${m === "c" ? "" : `<button type="button" class="pq" data-nao="${esc(k)}">${m === "livre" ? "Apagar aviso" : "Devolver para a lista"}</button>`}</div></div>`; }).join("") : '<p class="vazio">Nenhum presente ainda. Quando alguém avisar, aparece aqui.</p>'}</div>
-  <div><h3 style="font:600 28px var(--serifa);margin:0 0 10px">Tirar ou devolver à mão</h3><div class="gerir">${L.filter(p => !p.livre).map(p => { const s = situacao(p).s; return `<div><span>${esc(p.nome)}</span><button type="button" class="pq" data-item="${p.id}" data-faz="${s === "dado" ? "" : "c"}">${s === "dado" ? "Devolver" : "Tirar"}</button></div>`; }).join("")}</div></div>`;
-}
-async function abrePainel() {
-  N.hidden = false; document.body.style.overflow = "hidden"; site.inert = true;
-  N.innerHTML = `<div class="cima"><h2>Área dos noivos</h2><button type="button" class="pq" id="n-sai">Voltar ao site</button></div><div class="painel" id="n-corpo"></div>`;
-  $("#n-sai").onclick = () => { location.hash = "presentes"; };
-  if (Vivo.real && !quem) {
-    $("#n-corpo").innerHTML = '<p>Só vocês dois entram aqui, com a conta Google de vocês.</p><p class="erro" role="alert"></p><p><button type="button" class="botao" id="n-entra">Entrar com o Google</button></p>';
-    $("#n-entra").onclick = async () => { try { quem = await Vivo.noivos.entrar(); pintaPainel(); } catch { N.querySelector(".erro").textContent = "Esta conta não tem acesso, ou a janela do Google foi fechada."; } };
-  } else { quem = quem || "prévia"; pintaPainel(); }
-}
-function fechaPainel() { if (N.hidden) return; N.hidden = true; document.body.style.overflow = ""; site.inert = false; }
-N.addEventListener("click", async e => {
-  const b = e.target.closest("button"); if (!b) return; const a = avisos[b.dataset.ok || b.dataset.nao];
-  try {
-    if (a) {
-      const ps = String(a.partes || "").split(",").filter(Boolean), p = porId[a.item];
-      if (b.dataset.ok) await Vivo.noivos.marcar(a.item, ps, "c");
-      else { if (ps.length && p && !p.livre) await Vivo.noivos.marcar(a.item, ps, null); await Vivo.noivos.apagarAviso(b.dataset.nao); }
-      pintaPainel();
-    } else if (b.dataset.item) { await Vivo.noivos.marcar(b.dataset.item, nomes(porId[b.dataset.item]), b.dataset.faz || null); pintaPainel(); }
-  } catch { alertaPainel("Não consegui salvar. Confira a internet e tente de novo."); }
-});
-const alertaPainel = t => { const p = document.createElement("p"); p.className = "erro"; p.textContent = t; $("#n-corpo").prepend(p); setTimeout(() => p.remove(), 6000); };
-setInterval(() => { if (!N.hidden && !document.hidden) pintaPainel(); }, 20000);
-const rota = () => location.hash === "#noivos" && !fechada ? abrePainel() : fechaPainel();
-addEventListener("hashchange", rota);
-
-desenha(); Vivo.ligar(); rota(); pende();
+desenha(); Vivo.ligar(); pende();
 }

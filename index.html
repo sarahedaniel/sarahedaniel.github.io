@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Sarah e Daniel</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -14,7 +16,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 31V10h5V8c0-1 2-1 2-2 1-3 3-4 6-4s5 1 6 4c0 1 2 1 2 2v2h5v21z' fill='%239c4326'/%3E%3Cpath d='M12 31V18h8v13z' fill='%23f6eee8'/%3E%3C/svg%3E">
 <link rel="preload" href="fontes/windsong.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -67,7 +69,7 @@
     <h2>Lista de presentes</h2>
     <ol class="passos" id="passos">
       <li><b>Escolha.</b> O presente fica guardado para você na mesma hora.</li>
-      <li><b>Faça o Pix.</b> O valor vai direto para os noivos, sem taxa.</li>
+      <li><b>Faça o Pix.</b> Vai direto para os noivos, sem taxa. No banco tem que aparecer <b class="titular">Daniel César de Paula</b>.</li>
       <li><b>Avise que pagou.</b> O presente sai da lista para todo mundo.</li>
     </ol>
   </div>
@@ -95,20 +97,19 @@
 
 <footer>
   <p class="nomes">Sarah <span>&amp;</span> Daniel</p>
-  <p><button type="button" class="liga" id="rever">Ver a entrada de novo</button><a class="liga" id="ao-painel" href="#noivos">Área dos noivos</a></p>
+  <p><button type="button" class="liga" id="rever">Ver a entrada de novo</button><a class="liga" id="ao-painel" href="noivos.html">Área dos noivos</a></p>
 </footer>
 </div>
 
 <button type="button" id="pendente" hidden></button>
 <dialog id="janela" aria-labelledby="j-nome"></dialog>
-<section id="noivos" hidden></section>
 <noscript><p style="padding:24px">Para ver a lista de presentes, ative o JavaScript do navegador.</p></noscript>
 
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="presentes.js"></script>
 <script src="qrcode.js"></script>
 <script src="pix.js"></script>
-<script src="vivo.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="vivo.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
