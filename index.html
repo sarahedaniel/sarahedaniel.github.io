@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sarah e Daniel</title>
+<meta name="claude:search" content="Site de lista de presentes de casamento de Sarah e Daniel. A pessoa entra por uma fachada de tijolos inspirada na Olaria, escolhe um presente ilustrado, paga por Pix com QR code e o presente sai da lista para todos. Visual em tijolo, branco quente e verde escuro, com fotos do casal.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Nossa lista de presentes. 3 de outubro de 2027, na Olaria.">
+<meta name="theme-color" content="#f6eee8">
+<meta property="og:title" content="Sarah e Daniel">
+<meta property="og:description" content="3 de outubro de 2027, na Olaria. Entre e veja a nossa lista de presentes.">
+<meta property="og:image" content="https://sarahedaniel.github.io/convite.jpg">
+<meta property="og:url" content="https://sarahedaniel.github.io/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 31V10h5V8c0-1 2-1 2-2 1-3 3-4 6-4s5 1 6 4c0 1 2 1 2 2v2h5v21z' fill='%239c4326'/%3E%3Cpath d='M12 31V18h8v13z' fill='%23f6eee8'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/windsong.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <clipPath id="frontao" clipPathUnits="objectBoundingBox"><path d="M0 1V.125H.15V.098C.15.076.2.066.245.064.262.02.37 0 .5 0S.738.02.755.064C.8.066.85.076.85.098V.125H1V1Z"/></clipPath>
+</defs></svg>
+
+<section id="entrada" aria-label="Entrada da Olaria">
+  <picture><source media="(orientation:portrait)" srcset="midia/entrada-retrato.webp"><img src="midia/entrada-paisagem.webp" alt="Fachada de tijolos da Olaria no fim da tarde, com porta de madeira, capim dos pampas, varal de luzes e palmeiras" fetchpriority="high"></picture>
+  <video id="filme" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+  <div class="placa">
+    <h1><b>Sarah</b> <b><span>&amp;</span> Daniel</b></h1>
+    <p>3 de outubro de 2027</p>
+  </div>
+  <div class="porta">
+    <button id="entrar" type="button">Entrar</button>
+    <a href="#presentes" id="direto">Ir direto aos presentes</a>
+  </div>
+  <div class="clarao"></div>
+</section>
+
+<div id="site">
+<header class="topo">
+  <a class="mono" href="#inicio" aria-label="Início">S<i>&amp;</i>D</a>
+  <nav><a href="#presentes">Presentes</a><a href="#dia">O dia</a></nav>
+</header>
+
+<main>
+<section id="inicio" class="abre">
+  <div class="retrato"><img src="midia/casal-dia.webp" srcset="midia/casal-dia-p.webp 640w, midia/casal-dia.webp 1140w" sizes="(max-width:860px) 92vw, 46vw" width="1140" height="1425" alt="Sarah e Daniel abraçados, sorrindo, com a serra ao fundo"></div>
+  <div class="dizeres">
+    <p class="nomes dois"><b>Sarah</b> <b><span>&amp;</span> Daniel</b></p>
+    <p class="linha">Domingo, 3 de outubro de 2027<br>Olaria Eventos, em Betim</p>
+    <p class="falta" id="falta"></p>
+    <a class="botao" href="#presentes">Ver os presentes</a>
+  </div>
+</section>
+
+<section class="carta">
+  <div class="papel">
+    <p class="grande">Começar uma nova vida juntos também significa construir, aos poucos, o nosso cantinho e encher o nosso novo lar de histórias, carinho e significado.</p>
+    <p>Por isso, preparamos esta lista com alguns itens que farão parte dessa nova fase tão especial para nós. Sintam-se à vontade para escolher aquilo que desejarem e que vier do coração. Cada presente, seja ele da nossa lista ou uma escolha feita especialmente por vocês, será recebido com muito carinho e gratidão.</p>
+    <p>Como estamos nos mudando para um apartamento, alguns móveis e itens maiores precisam seguir medidas específicas. Por isso, colocamos as medidas e informações importantes na descrição de cada item, para facilitar a escolha.</p>
+    <p class="assina">Com todo nosso carinho, <b>Sarah &amp; Daniel</b></p>
+  </div>
+  <div class="noite"><img src="midia/casal-noite.webp" srcset="midia/casal-noite-p.webp 620w, midia/casal-noite.webp 1000w" sizes="(max-width:860px) 92vw, 38vw" width="1000" height="1393" loading="lazy" alt="Sarah e Daniel à mesa, à noite, sob guarda-chuvas vermelhos iluminados"></div>
+</section>
+
+<section id="presentes" class="lista">
+  <div class="cabeca">
+    <h2>Lista de presentes</h2>
+    <ol class="passos" id="passos">
+      <li><b>Escolha.</b> O presente fica guardado para você na mesma hora.</li>
+      <li><b>Faça o Pix.</b> O valor vai direto para os noivos, sem taxa.</li>
+      <li><b>Avise que pagou.</b> O presente sai da lista para todo mundo.</li>
+    </ol>
+  </div>
+  <div class="barra">
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por cômodo"></div>
+    <div class="ferramentas">
+      <label class="busca"><span class="so-leitor">Buscar presente</span><input id="busca" type="search" placeholder="Buscar" autocomplete="off"></label>
+      <label><span class="so-leitor">Ordenar</span><select id="ordem"><option value="">Por cômodo</option><option value="menor">Menor valor</option><option value="maior">Maior valor</option></select></label>
+    </div>
+  </div>
+  <p class="vivo" id="vivo" role="status"></p>
+  <div id="grade"></div>
+</section>
+
+<section id="dia" class="dia">
+  <img src="midia/olaria-larga.webp" loading="lazy" width="1920" height="820" alt="Desenho em 3D da fachada da Olaria, com bancos de madeira e flores ao longo da passarela">
+  <div class="cartao">
+    <h2>O dia</h2>
+    <p class="quando">Domingo, 3 de outubro de 2027<span id="hora"></span></p>
+    <p>Olaria Eventos<br>Rua Joaquim Custódio de Melo, Betim, Minas Gerais</p>
+    <a class="botao claro" href="https://www.google.com/maps/search/?api=1&amp;query=Olaria+Eventos+Betim+MG" target="_blank" rel="noopener">Ver no mapa</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="nomes">Sarah <span>&amp;</span> Daniel</p>
+  <p><button type="button" class="liga" id="rever">Ver a entrada de novo</button><a class="liga" id="ao-painel" href="#noivos">Área dos noivos</a></p>
+</footer>
+</div>
+
+<button type="button" id="pendente" hidden></button>
+<dialog id="janela" aria-labelledby="j-nome"></dialog>
+<section id="noivos" hidden></section>
+<noscript><p style="padding:24px">Para ver a lista de presentes, ative o JavaScript do navegador.</p></noscript>
+
+<script src="config.js"></script>
+<script src="presentes.js"></script>
+<script src="qrcode.js"></script>
+<script src="pix.js"></script>
+<script src="vivo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
