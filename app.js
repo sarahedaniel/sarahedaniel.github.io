@@ -7,8 +7,8 @@ const lePar = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch
 const poePar = (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const figura = (p, extra = "") => `<img src="itens/${p.img}.webp" width="420" height="420" alt="" ${extra}>`;
 
-// site no ar, mas ainda sem a lista ao vivo: mostra tudo e não deixa escolher, para ninguém dar repetido
-const fechada = !C.previa && !Vivo.real;
+// lista ainda não aberta: mostra tudo e não deixa escolher, para ninguém dar repetido
+const fechada = !C.aberta || (!C.previa && !Vivo.real);
 if (fechada) { document.body.classList.add("fechada"); $("#passos").outerHTML = '<p class="breve">A escolha dos presentes abre em breve. Enquanto isso, dê uma olhada em tudo o que faz parte do nosso novo lar.</p>'; }
 
 // ---------- entrada
