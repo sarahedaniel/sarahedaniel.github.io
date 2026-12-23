@@ -13,3 +13,6 @@ window.CONFIG = {
   // Banco de dados ao vivo (Firebase, plano grátis). Vazio = modo prévia, só neste navegador.
   banco: { url: "", apiKey: "", authDomain: "" }
 };
+
+// Endereço com ?ver no fim: mostra a escolha e o Pix só para os noivos testarem, sem reservar para ninguém.
+if (new URLSearchParams(location.search).has("ver")) window.CONFIG.previa = true;
