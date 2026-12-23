@@ -3,6 +3,7 @@ const C = window.CONFIG, L = window.PRESENTES, $ = s => document.querySelector(s
 const porId = Object.fromEntries(L.map(p => [p.id, p]));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const reais = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: v % 1 ? 2 : 0 });
+const ATUAL = Vivo.real ? "sd-atual-vivo" : "sd-atual"; // o que foi escolhido na prévia não vale na lista ao vivo
 const lePar = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } };
 const poePar = (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const figura = (p, extra = "") => `<img src="itens/${p.img}.webp" width="420" height="420" alt="" ${extra}>`;
@@ -155,7 +156,7 @@ function abrePresente(p) {
     try {
       if (!p.livre) { if (!ps.length || (jeito === "pix" && ps.length < n)) throw new Error("ocupado"); await Vivo.reservar(p.id, ps); }
       if (jeito === "loja") { await Vivo.avisar(p.id, ps, "l", aviso(r, "loja")); return obrigado(p, "loja"); }
-      atual = r; poePar("sd-atual", atual); pagar();
+      atual = r; poePar(ATUAL, atual); pagar();
     } catch (e) { f.querySelectorAll("button").forEach(b => b.disabled = false); erro(explica(e)); }
   }
   f.onsubmit = e => { e.preventDefault(); pega("pix"); };
@@ -187,20 +188,20 @@ function pagar() {
   };
   $("#j-desiste").onclick = async () => { try { if (r.partes.length) await Vivo.desistir(p.id, r.partes); } catch {} solta(); J.close(); };
 }
-function solta() { atual = null; poePar("sd-atual", null); pende(); }
+function solta() { atual = null; poePar(ATUAL, null); pende(); }
 function obrigado(p, jeito) {
-  const inteiro = situacao(p).s === "dado";
+  const inteiro = !(p.partes > 1) || situacao(p).s === "dado";
   mostra(`<div class="j"><div class="vitrine">${figura(p)}</div><div class="corpo"><h2 id="j-nome">Obrigado, de coração</h2>
   <p>${jeito === "loja" ? `Avisamos que você vai levar <b>${esc(p.nome)}</b>. ${p.modelo ? "O modelo que escolhemos está no link do presente. " : ""}Já saiu da lista, então ninguém dá repetido.` : p.livre ? "O seu presente e o seu recado já chegaram para nós." : inteiro ? `<b>${esc(p.nome)}</b> já saiu da lista e o seu aviso chegou para nós.` : `A sua parte de <b>${esc(p.nome)}</b> já entrou na conta e o seu aviso chegou para nós.`}</p>
   <p class="assina" style="color:var(--tijolo)"><b>Sarah &amp; Daniel</b></p><div class="acoes"><button type="button" class="botao" data-fecha>Voltar para a lista</button></div></div></div>`);
 }
 function pende() {
-  const b = $("#pendente"); if (atual && !porId[atual.id].livre && Date.now() - atual.t > C.reservaMinutos * 60000 * 4) { atual = null; poePar("sd-atual", null); }
+  const b = $("#pendente"); if (atual && !porId[atual.id].livre && Date.now() - atual.t > C.reservaMinutos * 60000 * 4) { atual = null; poePar(ATUAL, null); }
   b.hidden = !atual || J.open; if (atual) b.textContent = `Terminar o Pix de ${porId[atual.id].nome}`;
 }
 $("#pendente").onclick = () => { pagar(); pende(); };
 J.addEventListener("close", pende);
-atual = lePar("sd-atual"); if (atual && !porId[atual.id]) atual = null;
+atual = lePar(ATUAL); if (atual && !porId[atual.id]) atual = null;
 
 // ---------- área dos noivos
 const N = $("#noivos"); let quem = null, avisos = {};

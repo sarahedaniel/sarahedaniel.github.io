@@ -8,14 +8,17 @@ window.Vivo = (() => {
   let itens = {}, ligado = false;
   const avisa = mudou => ouvintes.forEach(f => f(itens, mudou, ligado));
   const vale = c => c && (c.e !== "r" || Date.now() - c.t < ESPERA);
-  function aplica(caminho, dado, junta) {
+  function aplica(caminho, dado, junta) { // devolve o presente que mudou, ou null se mudou mais de um
+    if (junta) { // o Firebase junta várias mudanças num aviso só, com chaves como "sofa/p1"
+      const ids = new Set(Object.entries(dado || {}).map(([k, v]) => aplica(caminho + "/" + k, v)));
+      return ids.size === 1 ? [...ids][0] : null;
+    }
     const p = caminho.split("/").filter(Boolean);
-    if (!p.length) { itens = junta ? { ...itens, ...dado } : dado || {}; return null; }
+    if (!p.length) { itens = dado || {}; return null; }
     let o = itens;
     p.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; });
     const k = p[p.length - 1];
-    if (junta) { const alvo = o[k] = o[k] || {}; for (const [x, v] of Object.entries(dado || {})) v === null ? delete alvo[x] : alvo[x] = v; }
-    else dado === null ? delete o[k] : o[k] = dado;
+    dado === null ? delete o[k] : o[k] = dado;
     return p[0];
   }
 
